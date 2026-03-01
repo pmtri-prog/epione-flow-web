@@ -52,6 +52,7 @@ export default function ProfilePage() {
   const [streakMap, setStreakMap] = useState({})
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
+  const [communityStats, setCommunityStats] = useState({ totalUsers: 0, activeToday: 0, recentMembers: [] })
 
   useEffect(() => {
     if (!username) return
@@ -88,6 +89,25 @@ export default function ProfilePage() {
         map[s.date] = s.breaks_count
       }
       setStreakMap(map)
+
+      // Fetch community stats
+      const today = new Date().toISOString().split('T')[0]
+
+      const [{ count: totalUsers }, { count: activeToday }, { data: recentMembers }] = await Promise.all([
+        supabase.from('profiles').select('*', { count: 'exact', head: true }),
+        supabase
+          .from('daily_streaks')
+          .select('*', { count: 'exact', head: true })
+          .eq('date', today)
+          .gte('breaks_count', 1),
+        supabase
+          .from('profiles')
+          .select('id, username, display_name')
+          .order('created_at', { ascending: false })
+          .limit(5),
+      ])
+
+      setCommunityStats({ totalUsers: totalUsers ?? 0, activeToday: activeToday ?? 0, recentMembers: recentMembers ?? [] })
       setLoading(false)
     }
 
@@ -353,7 +373,117 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      {/* D. Challenge CTA */}
+      {/* D. Community Section */}
+      <section style={{ background: '#1A1714', padding: '40px 56px' }}>
+        {/* Label */}
+        <p
+          style={{
+            fontFamily: 'monospace',
+            fontSize: 9,
+            letterSpacing: '3px',
+            color: '#5a5048',
+            textTransform: 'uppercase',
+            margin: '0 0 20px',
+          }}
+        >
+          CỘNG ĐỒNG
+        </p>
+
+        {/* Total users */}
+        <div style={{ marginBottom: 16 }}>
+          <span
+            style={{
+              fontFamily: 'Georgia, serif',
+              fontStyle: 'italic',
+              fontSize: 48,
+              color: '#FAF7F2',
+              lineHeight: 1,
+            }}
+          >
+            {communityStats.totalUsers.toLocaleString()}
+          </span>
+          <p
+            style={{
+              fontFamily: 'monospace',
+              fontSize: 12,
+              color: '#9A9088',
+              margin: '8px 0 0',
+            }}
+          >
+            Flow Warriors đang xây thói quen
+          </p>
+        </div>
+
+        {/* Active today */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              background: '#3A6B65',
+              display: 'inline-block',
+              animation: 'pulse 2s ease-in-out infinite',
+            }}
+          />
+          <span
+            style={{
+              fontFamily: 'monospace',
+              fontSize: 11,
+              color: '#3A6B65',
+            }}
+          >
+            {communityStats.activeToday} người đang active hôm nay
+          </span>
+        </div>
+
+        {/* Avatar row */}
+        <div style={{ display: 'flex' }}>
+          {communityStats.recentMembers.map((member, i) => (
+            <div
+              key={member.id}
+              title={member.display_name || member.username}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: '50%',
+                background: '#3A6B65',
+                border: '2px solid #1A1714',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginLeft: i === 0 ? 0 : -8,
+                zIndex: communityStats.recentMembers.length - i,
+                position: 'relative',
+                cursor: 'default',
+                transition: 'transform 0.15s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1)'; e.currentTarget.style.zIndex = 99 }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.zIndex = communityStats.recentMembers.length - i }}
+            >
+              <span
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: '#FAF7F2',
+                  userSelect: 'none',
+                }}
+              >
+                {getInitials(member.display_name)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <style>{`
+          @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+          }
+        `}</style>
+      </section>
+
+      {/* E. Challenge CTA */}
       <section style={{ background: '#1A1714', padding: '56px 32px', textAlign: 'center' }}>
         {/* Thin accent line */}
         <div style={{ width: 32, height: 1, background: '#3A6B65', margin: '0 auto 32px' }} />
