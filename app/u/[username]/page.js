@@ -36,12 +36,19 @@ function formatMemberSince(dateStr) {
   return `${months[d.getMonth()]} ${d.getFullYear()}`
 }
 
+function toLocalDateStr(d) {
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 function getLast30Days() {
   const days = []
   for (let i = 29; i >= 0; i--) {
     const d = new Date()
     d.setDate(d.getDate() - i)
-    days.push(d.toISOString().split('T')[0])
+    days.push(toLocalDateStr(d))
   }
   return days
 }
@@ -91,7 +98,7 @@ export default function ProfilePage() {
       setStreakMap(map)
 
       // Fetch community stats
-      const today = new Date().toISOString().split('T')[0]
+      const today = toLocalDateStr(new Date())
 
       const [{ count: totalUsers }, { count: activeToday }, { data: recentMembers }] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }),
@@ -499,7 +506,7 @@ export default function ProfilePage() {
             lineHeight: 1.3,
           }}
         >
-          Dám thử không?
+          Bạn có ổn không?
         </h2>
         <p
           style={{
@@ -511,8 +518,9 @@ export default function ProfilePage() {
             letterSpacing: '0.02em',
           }}
         >
-          <span style={{ color: '#9A9088' }}>{profile.display_name}</span> đang giữ {currentStreak} ngày streak.<br />
-          Cài Epione Flow — xem bạn giữ được bao lâu.
+          Ngồi lâu mà không nghỉ — lưng, cổ, mắt đều chịu đựng thầm lặng.<br />
+          <span style={{ color: '#9A9088' }}>{profile.display_name}</span> đã bắt đầu chăm sóc bản thân rồi.<br />
+          Bạn cũng xứng đáng được nghỉ ngơi đúng lúc.
         </p>
         <a
           href="#"
@@ -528,11 +536,11 @@ export default function ProfilePage() {
             textDecoration: 'none',
           }}
         >
-          Cài & Bắt Đầu Challenge →
+          Bắt đầu chăm sóc bản thân →
         </a>
 
         <p style={{ fontFamily: 'monospace', fontSize: 9, color: '#3A3330', margin: '24px 0 0', letterSpacing: '0.1em' }}>
-          EPIONE FLOW · FREE · NO ADS · JOIN 🔥 COMMUNITY
+          MIỄN PHÍ · KHÔNG QUẢNG CÁO · KHÔNG THU THẬP DỮ LIỆU
         </p>
       </section>
     </div>
